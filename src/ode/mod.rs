@@ -18,6 +18,7 @@ pub mod expandable;
 pub mod integrator;
 pub mod nonstiff;
 pub mod sampling;
+pub mod second_order;
 
 pub use expandable::{ExpandableStatefulODE, SecondaryEquations};
 
@@ -202,6 +203,42 @@ pub trait FirstOrderDifferentialEquations {
     fn dimension(&self) -> usize;
     /// Compute the derivatives of the state vector.
     fn compute_derivatives(&self, t: f64, y: &[f64], y_dot: &mut [f64]);
+}
+
+/// Interface for second order differential equations problems.
+///
+/// A second order problem is seen by an integrator as the second time
+/// derivative `d²Y/dt²` of a state vector `Y`; this derivative depends on
+/// the current time `t`, the state vector `Y`, and its first derivative.
+pub trait SecondOrderDifferentialEquations {
+    /// Dimension of the problem.
+    fn dimension(&self) -> usize;
+    /// Compute the second time derivative of the state vector.
+    fn compute_second_derivatives(&self, t: f64, y: &[f64], y_dot: &[f64], y_ddot: &mut [f64]);
+}
+
+/// A second order integrator for differential equations.
+pub trait SecondOrderIntegrator: ODEIntegrator {
+    /// Integrate the differential equations up to the given time.
+    ///
+    /// # Arguments
+    /// * `equations` - second order differential equations to integrate
+    /// * `t0` - initial time
+    /// * `y0` - initial value of the state vector at t0
+    /// * `y_dot0` - initial value of the first derivative of the state vector at t0
+    /// * `t` - target time (can be smaller than t0 for backward integration)
+    /// * `y` - placeholder for the state vector at the end of integration
+    /// * `y_dot` - placeholder for the first derivative at the end of integration
+    fn integrate(
+        &mut self,
+        equations: &dyn SecondOrderDifferentialEquations,
+        t0: f64,
+        y0: &[f64],
+        y_dot0: &[f64],
+        t: f64,
+        y: &mut [f64],
+        y_dot: &mut [f64],
+    ) -> Result<(), OdeError>;
 }
 
 /// `FastMath.ulp`: distance between `x` and the next representable double.

@@ -30,6 +30,7 @@ use crate::ode::nonstiff::rk_interpolator::{InterpolatorHooks, RkInterpolatorSta
 use crate::ode::nonstiff::runge_kutta::RungeKuttaIntegrator;
 use crate::ode::{
     ExpandableStatefulODE, FirstOrderDifferentialEquations, FirstOrderIntegrator, OdeError,
+    SecondOrderDifferentialEquations, SecondOrderIntegrator,
 };
 
 /// Integrator method name.
@@ -251,5 +252,22 @@ impl InterpolatorHooks for ClassicalRungeKuttaStepInterpolator {
         ClassicalRungeKuttaStepInterpolator {
             state: self.state.deep_copy(),
         }
+    }
+}
+
+impl SecondOrderIntegrator for ClassicalRungeKuttaIntegrator {
+    fn integrate(
+        &mut self,
+        equations: &dyn SecondOrderDifferentialEquations,
+        t0: f64,
+        y0: &[f64],
+        y_dot0: &[f64],
+        t: f64,
+        y: &mut [f64],
+        y_dot: &mut [f64],
+    ) -> Result<(), OdeError> {
+        crate::ode::second_order::integrate_second_order(
+            self, equations, t0, y0, y_dot0, t, y, y_dot,
+        )
     }
 }

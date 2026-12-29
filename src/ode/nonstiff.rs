@@ -222,7 +222,10 @@ use crate::ode::integrator::{HasControl, IntegratorControl};
 use embedded::EmbeddedRungeKuttaIntegrator;
 use interpolator::DormandPrince853StepInterpolator;
 
-use super::{FirstOrderDifferentialEquations, FirstOrderIntegrator, OdeError};
+use super::{
+    FirstOrderDifferentialEquations, FirstOrderIntegrator, OdeError,
+    SecondOrderDifferentialEquations, SecondOrderIntegrator,
+};
 use crate::ode::ExpandableStatefulODE;
 
 /// The 8(5,3) Dormand-Prince integrator.
@@ -465,5 +468,22 @@ impl FirstOrderIntegrator for DormandPrince853Integrator {
         // extract results back from the stateful equations
         y.copy_from_slice(&expandable_ode.primary_state());
         Ok(expandable_ode.time())
+    }
+}
+
+impl SecondOrderIntegrator for DormandPrince853Integrator {
+    fn integrate(
+        &mut self,
+        equations: &dyn SecondOrderDifferentialEquations,
+        t0: f64,
+        y0: &[f64],
+        y_dot0: &[f64],
+        t: f64,
+        y: &mut [f64],
+        y_dot: &mut [f64],
+    ) -> Result<(), OdeError> {
+        crate::ode::second_order::integrate_second_order(
+            self, equations, t0, y0, y_dot0, t, y, y_dot,
+        )
     }
 }
