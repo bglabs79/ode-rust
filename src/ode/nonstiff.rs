@@ -213,6 +213,7 @@ const E2_12: f64 = 69869.0 / 3084480.0;
 pub use crate::ode::integrator::Tolerances;
 
 pub mod classical;
+pub mod euler;
 pub mod embedded;
 pub mod interpolator;
 pub mod rk_interpolator;
