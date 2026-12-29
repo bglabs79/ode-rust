@@ -1,6 +1,9 @@
 use ode_rust::ode::nonstiff::classical::ClassicalRungeKuttaIntegrator;
 use ode_rust::ode::nonstiff::DormandPrince853Integrator;
-use ode_rust::ode::{SecondOrderDifferentialEquations, SecondOrderIntegrator};
+use ode_rust::ode::second_order::FirstOrderConverter;
+use ode_rust::ode::{
+    FirstOrderDifferentialEquations, SecondOrderDifferentialEquations, SecondOrderIntegrator,
+};
 
 /// Harmonic oscillator: y'' = -y. With y(0) = 1, y'(0) = 0 the exact
 /// solution is y(t) = cos(t), y'(t) = -sin(t).
@@ -96,4 +99,20 @@ fn second_order_rk4_forward() {
         y_dot[0],
         -1.0f64.sin()
     );
+}
+
+#[test]
+fn converter_matches_java_semantics() {
+    let osc = HarmonicOscillator;
+    let converter = FirstOrderConverter::new(&osc);
+    assert_eq!(converter.dimension(), 2);
+
+    // y = [1, 0] -> z = 1, zDot = 0, zDDot = -1 -> yDot = [0, -1]
+    let mut out = [0.0; 2];
+    converter.compute_derivatives(0.0, &[1.0, 0.0], &mut out);
+    assert_eq!(out, [0.0, -1.0]);
+
+    // y = [0.5, 2.0] -> z = 0.5, zDot = 2.0, zDDot = -0.5 -> yDot = [2.0, -0.5]
+    converter.compute_derivatives(0.3, &[0.5, 2.0], &mut out);
+    assert_eq!(out, [2.0, -0.5]);
 }
